@@ -1,12 +1,12 @@
-package Cell;
+package cell;
 
-import Piece.Piece;
+import piece.Piece;
 
 public class HomeCell extends Cell {
-    private String color;
+    private String color; //color of the cell
 
-    public HomeCell( int row, int column, String color){
-        super(row, column);
+    //Constructor for creating home cells given coordinates and color
+    public HomeCell(String color){
         this.color = color;
     }
 
@@ -16,7 +16,7 @@ public class HomeCell extends Cell {
     }
 
     // Method that returns false because pieces can never be manually placed
-    // on home cells
+    // on home cells, only returned by being sent to home
     @Override
     public boolean canLandHere(Piece piece){
         return false;

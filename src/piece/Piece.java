@@ -1,4 +1,4 @@
-package Piece;
+package piece;
 
 public class Piece {
     private String color; // initializing color attribute
@@ -15,7 +15,7 @@ public class Piece {
         if (number >= 1){
             this.color = color;
             this.number = number;
-            this.progress = -1;
+            this.progress = HOME_CELL_INDEX;
         }
         else{
             throw new Exception("Number not in valid range. Number must be greater than or equal to one.");
@@ -23,7 +23,7 @@ public class Piece {
     }
 
     // Getter method for progress
-    public int getProgres(){
+    public int getProgress(){
         return progress;
     }
 
