@@ -1,6 +1,6 @@
-package Player;
+package player;
 
-import Piece.Piece;
+import piece.Piece;
 import java.util.ArrayList;
 import java.util.Scanner;
 
