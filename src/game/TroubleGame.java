@@ -34,9 +34,9 @@ public class TroubleGame {
 
     private Cell cellAtProgress(Piece piece, int progress) {
         Cell destination = null;
-        if (progress >= 0 && progress <= 27){
+        if (progress >= 0 && progress < TRACK_SPACES){
             destination = playTrack[(findStartIndex(piece.getColor()) + progress) % TRACK_SPACES];
-        } else if (progress >=28 && progress <= 31){
+        } else if (progress >= TRACK_SPACES && progress < TRACK_SPACES + FINISH_SPACES){
             destination = finishSpaces[findStartIndex(piece.getColor()) / SPACES_BETWEEN_STARTS][progress - TRACK_SPACES];
         }
         return destination;
@@ -56,10 +56,9 @@ public class TroubleGame {
                 }
             }
             if (!colorPresent) {
-                throw new Exception("Color not found. Color must be Red, Blue, Green, or Yellow.");
+                throw new Exception("Color not found. Color must be Red, Blue, Yellow, or Green.");
             }
         }
-        boolean duplicateFound;
         for (int i = 0; i < playerColors.length - 1; i++) {
             for (int j = i + 1; j < playerColors.length; j++) {
                 if (playerColors[i].equals(playerColors[j])) {
@@ -93,16 +92,6 @@ public class TroubleGame {
         hasRolled = false;
     }
 
-    private Player findOwner(Piece piece) {
-        Player owner = null;
-        for (int i = 0; i < players.size(); i++) {
-            if (players.get(i).getColor().equals(piece.getColor())) {
-                owner = players.get(i);
-            }
-        }
-        return owner;
-    }
-
     public int trackSpaceOf(Piece piece) {
         int trackSpace = -1;
         if (piece.isOnTrack()) {
@@ -111,7 +100,7 @@ public class TroubleGame {
         return trackSpace;
     }
 
-    private Cell findDestination(Piece piece, int roll) throws Exception {
+    private Cell findDestination(Piece piece, int roll) {
         Cell destination = null;
         if (piece.isAtHome()) {
             if (roll == 6) {
@@ -119,24 +108,6 @@ public class TroubleGame {
             }
         } else {
             destination = cellAtProgress(piece, piece.getProgress() + roll);
-//            if (piece.getProgress() + roll < TRACK_SPACES) {
-//                int wrappedIndex = (findStartIndex(piece.getColor()) + roll + piece.getProgress()) % TRACK_SPACES;
-//                destination = playTrack[wrappedIndex];
-//            } else {
-//                int destinationArrayIndex = 0;
-//                for (int i = 0; i < finishSpaces.length; i++) {
-//                    if ((finishSpaces[i][0]).getColor().equals(piece.getColor())) {
-//                        destinationArrayIndex = i;
-//                    }
-//
-//                }
-//                int movement = (piece.getProgress() + roll) - TRACK_SPACES;
-//                if (movement > COLORS.length) {
-//                    throw new Exception("Pieces can not roll beyond finish cells.");
-//
-//                }
-//                destination = finishSpaces[destinationArrayIndex][movement];
-//            }
         }
         return destination;
 
@@ -168,24 +139,29 @@ public class TroubleGame {
 
     public String roll(int dieValue) throws Exception {
         String message;
-        if (hasRolled) {
-            message = ("Already rolled, choose a piece.");
+        if (isGameOver()){
+            message = "The game is over. " + getWinner() + " won.";
+        }
+        else if (hasRolled) {
+            message = getCurrentPlayer() + " already rolled a " + currentRoll + ". Choose a piece to move.";
         } else if (dieValue > 6 || dieValue < 1) {
-            message = ("Die value out of range.");
+            message = ("Die value must be 1-6 (got " + dieValue + ")." );
 
         } else {
             currentRoll = dieValue;
             hasRolled = true;
 
             if (getMovablePieces().isEmpty()) {
-                if (dieValue == 6){
+                Player rollingPlayer = getCurrentPlayer();
+                if (currentRoll == 6){
                     hasRolled = false;
+                    message  = rollingPlayer + " rolled " + currentRoll + ". They have no legal moves but it is their turn to roll again.";
                 } else {
                     nextTurn();
+                    message = rollingPlayer + " rolled " + currentRoll + ", no moves. " + getCurrentPlayer() + "'s turn.";
                 }
-                message = getCurrentPlayer() + " rolled " + dieValue + ", no moves. " + players.get((playerIndex + 1) % players.size()) + "'s turn.";
             } else {
-                message = getCurrentPlayer() + " rolled " + dieValue + ". Choose a piece.";
+                message = getCurrentPlayer() + " rolled " + currentRoll + ". Choose a piece.";
             }
         }
         return message;
@@ -197,38 +173,48 @@ public class TroubleGame {
 
     public String movePiece(Piece piece) throws Exception {
         String message;
-        if (!hasRolled) {
-            message = "The player hasn't rolled.";
-        } else if (!getMovablePieces().contains(piece)) {
-            message = "The piece can't be moved.";
-        } else if (isGameOver()){
-            message = "The game is over.";
+        if (isGameOver()) {
+            message = "The game is over. " + getWinner() + " won.";
+        } else if (!hasRolled) {
+            message = getCurrentPlayer() + " needs to roll first.";
+        }else if (!piece.getColor().equals(getCurrentPlayer().getColor())){
+            message = "That's " + piece + ". It's " + getCurrentPlayer() + "'s turn.";
+        } else if (!getMovablePieces().contains(piece)){
+            message = piece + " can't move " + currentRoll + " spaces. Choose another piece.";
         }
         else {
-            Cell currentCell = currentCell(piece);
+            Cell startingCell = currentCell(piece);
 
             Cell destinationCell = findDestination(piece, currentRoll);
 
-            if (!piece.isAtHome()) {
-                currentCell.removePiece();
+            if (!(startingCell == null)) {
+                startingCell.removePiece();
             }
             piece.move(currentRoll);
             Piece bumped = destinationCell.landOn(piece);
-            if (!(bumped == null)) {
-                bumped.sendHome();
-                message = getCurrentPlayer() + " moved " + piece + " and bumped " + bumped + ". " + players.get((playerIndex + 1) % players.size()) + "'s turn.";
-            } else {
-                message = getCurrentPlayer() + " moved " + piece + ". " + players.get((playerIndex + 1) % players.size());
-            }
-
             if (getCurrentPlayer().hasWon()) {
                 Player winner = getCurrentPlayer();
-                message = "Congratulations! You won.";
+                message = "Congratulations! " + winner + " won.";
             } else if (currentRoll == 6) {
                 hasRolled = false;
+                Player movingPlayer = getCurrentPlayer();
+                if (!(bumped == null)) {
+                    bumped.sendHome();
+                    message = movingPlayer + " moved " + piece + " and bumped " + bumped + ". " + movingPlayer + " has rolled " + currentRoll + ". " + movingPlayer + "'s turn again.";
+                } else {
+                    message = movingPlayer + " moved " + piece + ". " + movingPlayer + " has rolled " + currentRoll + ". " + movingPlayer + "'s turn again.";
+                }
             } else {
+                Player movingPlayer = getCurrentPlayer();
                 nextTurn();
+                if (!(bumped == null)) {
+                    bumped.sendHome();
+                    message = movingPlayer + " moved " + piece + " and bumped " + bumped + ". " + getCurrentPlayer() + "'s turn.";
+                } else {
+                    message = movingPlayer + " moved " + piece + ". " + getCurrentPlayer() + "'s turn.";
+                }
             }
+
         }
         return message;
     }

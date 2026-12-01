@@ -92,5 +92,12 @@ public class Piece {
             progress += roll;
         }
     }
+
+
+    @Override
+    public String toString(){
+        return color + " piece " + number;
+    }
+
 }
 
