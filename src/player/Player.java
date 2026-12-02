@@ -73,7 +73,6 @@ public class Player {
             // If one of the pieces is not finished, then the user has not won
             if (!i.isFinished()) {
                 won = false;
-                break;
             }
         }
         return won;
