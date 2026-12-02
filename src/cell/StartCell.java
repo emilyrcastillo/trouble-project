@@ -6,8 +6,7 @@ public class StartCell extends PlayTrackCell {
     private String color; //color of the cell
 
     //Constructor to create a start cell given coordinates, color, and index on the track
-    public StartCell( String color, int trackIndex){
-        super(trackIndex);
+    public StartCell( String color){
         this.color = color;
     }
 
