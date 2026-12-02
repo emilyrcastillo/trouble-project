@@ -28,7 +28,7 @@ public class BoardPanel extends JPanel {
     private static final int SPACES_PER_SIDE = TroubleGame.SPACES_BETWEEN_STARTS;
 
     // how many pixels apart the centers of two neighboring track spaces are
-    private static final int SPACING = 60;
+    private static final int SPACING = 50;
 
     // how wide an empty space's circle is
     private static final int SPACE_SIZE = 40;
@@ -37,7 +37,7 @@ public class BoardPanel extends JPanel {
     private static final int PIECE_SIZE = 30;
 
     // the empty room left around the track so the home spots fit outside the corners
-    private static final int MARGIN = 120;
+    private static final int MARGIN = 100;
 
     // how wide AND how tall the whole board is, built from the numbers above
     private static final int PANEL_SIZE = MARGIN * 2 + SPACING * SPACES_PER_SIDE;
@@ -47,7 +47,7 @@ public class BoardPanel extends JPanel {
     private static final int HOME_GAP = 32;
 
     // how far apart the finish spots are as they run diagonally toward the middle
-    private static final int FINISH_GAP = 42;
+    private static final int FINISH_GAP = 36;
 
     // how much smaller a home or finish spot is than a track space
     private static final int SPOT_SHRINK = 8;
